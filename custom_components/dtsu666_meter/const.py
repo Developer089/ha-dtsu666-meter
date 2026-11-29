@@ -34,7 +34,11 @@ class RegisterBlock:
 
     address: int
     count: int
+    allow_zero: bool = False
 
+
+ENERGY_IMPORT_ADDRESS = 0x101E
+ENERGY_EXPORT_ADDRESS = 0x1028
 
 # Contiguous blocks read once per poll. Splitting on the register gaps keeps
 # each request small and lets one failing block degrade gracefully instead of
@@ -43,7 +47,8 @@ REGISTER_BLOCKS: tuple[RegisterBlock, ...] = (
     RegisterBlock(0x2000, 42),  # voltages, currents, active/reactive/apparent P
     RegisterBlock(0x202A, 8),   # power factors (total + L1..L3)
     RegisterBlock(0x2044, 2),   # frequency
-    RegisterBlock(0x401E, 12),  # energy: import @ off 0, export @ off 10
+    RegisterBlock(ENERGY_IMPORT_ADDRESS, 2, allow_zero=True),
+    RegisterBlock(ENERGY_EXPORT_ADDRESS, 2, allow_zero=True),
 )
 
 # value_key -> (block start address, register offset within block, scale).
@@ -84,6 +89,6 @@ FIELD_MAP: dict[str, tuple[int, int, float]] = {
     # Frequency
     "frequency": (0x2044, 0, 0.01),
     # Energy counters (raw float is already in kWh)
-    "energy_import_total": (0x401E, 0, 1.0),
-    "energy_export_total": (0x401E, 10, 1.0),
+    "energy_import_total": (ENERGY_IMPORT_ADDRESS, 0, 1.0),
+    "energy_export_total": (ENERGY_EXPORT_ADDRESS, 0, 1.0),
 }
