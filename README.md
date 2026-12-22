@@ -4,6 +4,8 @@
 
 # DTSU666 Energy Meter — Home Assistant integration (Modbus TCP)
 
+[![SolarML pilot](https://img.shields.io/badge/SolarML-join%20the%20pilot-F7B500.svg)](https://solarml.cz/en/pilot?utm_source=github&utm_medium=readme&utm_campaign=dtsu666)
+
 Home Assistant integration that reads a **CHINT DTSU666 / DTSU666-H** three-phase
 energy meter over **Modbus TCP** — directly or through an RS485-to-TCP gateway
 (default Modbus port `502`, slave/unit ID `4`).
@@ -15,6 +17,12 @@ ready for the Home Assistant **Energy Dashboard**.
 > The register map is **not guessed**: it was verified against a physical
 > CHINT DTSU666 and cross-checked against `lmatula/ha_chint_pm`,
 > `elfabriceu/DTSU666-Modbus` and the CHINT manual.
+
+## Smarter control with SolarML (pilot program)
+
+SolarML is an add-on for Home Assistant that plans and controls your battery, inverter, EV charger and water heating from the PV forecast, your household consumption and electricity prices. It uses a meter at the grid connection point to plan the battery and to keep the load within your circuit breakers. SolarML reads a DTSU666 itself, over MQTT (in use on a real installation) or Modbus TCP (register template not yet verified on a real meter), not through this integration's entities; do not let both poll the same Modbus gateway. This integration stays fully usable without SolarML.
+
+We're looking for pilot testers with a grid meter such as the DTSU666. **[Join the pilot →](https://solarml.cz/en/pilot?utm_source=github&utm_medium=readme&utm_campaign=dtsu666)**
 
 ## Two ways to install
 
