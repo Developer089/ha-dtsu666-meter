@@ -34,11 +34,7 @@ class RegisterBlock:
 
     address: int
     count: int
-    allow_zero: bool = False
 
-
-ENERGY_IMPORT_ADDRESS = 0x101E
-ENERGY_EXPORT_ADDRESS = 0x1028
 
 # Contiguous blocks read once per poll. Splitting on the register gaps keeps
 # each request small and lets one failing block degrade gracefully instead of
@@ -47,9 +43,41 @@ REGISTER_BLOCKS: tuple[RegisterBlock, ...] = (
     RegisterBlock(0x2000, 42),  # voltages, currents, active/reactive/apparent P
     RegisterBlock(0x202A, 8),   # power factors (total + L1..L3)
     RegisterBlock(0x2044, 2),   # frequency
-    RegisterBlock(ENERGY_IMPORT_ADDRESS, 2, allow_zero=True),
-    RegisterBlock(ENERGY_EXPORT_ADDRESS, 2, allow_zero=True),
 )
+
+
+@dataclass(frozen=True)
+class EnergyMap:
+    """One known location of the import/export energy counters."""
+
+    blocks: tuple[RegisterBlock, ...]
+    # value_key -> (block start address, register offset within block)
+    fields: dict[str, tuple[int, int]]
+
+
+# The counters (float32, already in kWh) sit at different addresses depending on
+# the meter version. The coordinator uses the first map unless the meter does not
+# provide it, so installations that already work keep reading the same registers.
+ENERGY_MAPS: tuple[EnergyMap, ...] = (
+    EnergyMap(
+        blocks=(RegisterBlock(0x401E, 12),),
+        fields={
+            "energy_import_total": (0x401E, 0),
+            "energy_export_total": (0x401E, 10),
+        },
+    ),
+    EnergyMap(
+        blocks=(RegisterBlock(0x101E, 2), RegisterBlock(0x1028, 2)),
+        fields={
+            "energy_import_total": (0x101E, 0),
+            "energy_export_total": (0x1028, 0),
+        },
+    ),
+)
+
+# Polls without usable counters before the other map is tried, so that a single
+# communication error cannot switch the registers.
+ENERGY_MAP_MAX_MISSES = 3
 
 # value_key -> (block start address, register offset within block, scale).
 # Decoded value = raw_float32 * scale.
@@ -88,7 +116,4 @@ FIELD_MAP: dict[str, tuple[int, int, float]] = {
     "power_factor_l3": (0x202A, 6, 0.001),
     # Frequency
     "frequency": (0x2044, 0, 0.01),
-    # Energy counters (raw float is already in kWh)
-    "energy_import_total": (ENERGY_IMPORT_ADDRESS, 0, 1.0),
-    "energy_export_total": (ENERGY_EXPORT_ADDRESS, 0, 1.0),
 }

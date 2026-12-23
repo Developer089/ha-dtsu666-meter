@@ -185,6 +185,7 @@ modbus:
         device_class: frequency
         state_class: measurement
       # ── Energy counters (raw float already in kWh) ────────────────────────
+      # Some meter versions have them at 0x101E (import) and 0x1028 (export).
       - name: "DTSU666 Energy Imported"
         slave: 4
         address: 0x401E

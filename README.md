@@ -70,8 +70,13 @@ no graceful per-block degradation) but zero custom code.
 | Apparent power total / L1 / L2 / L3 | 0x2022 / 0x2024 / 0x2026 / 0x2028 | ×0.1 | VA |
 | Power factor total / L1 / L2 / L3 | 0x202A / 0x202C / 0x202E / 0x2030 | ×0.001 | – |
 | Frequency | 0x2044 | ×0.01 | Hz |
-| Energy imported | 0x401E | ×1 | kWh |
-| Energy exported | 0x4028 | ×1 | kWh |
+| Energy imported | 0x401E, or 0x101E | ×1 | kWh |
+| Energy exported | 0x4028, or 0x1028 | ×1 | kWh |
+
+The energy counters are at different addresses depending on the meter version.
+The integration reads 0x401E / 0x4028 and switches to 0x101E / 0x1028 when the
+meter returns no usable counters there in three polls in a row. In that case the
+energy sensors appear a little later after a restart.
 
 Negative `Active power total` = export to grid. The integration reads the map in
 4 contiguous blocks per cycle; a single failing block degrades only its own
@@ -87,9 +92,9 @@ sensors instead of taking the whole device offline.
 
 - Home Assistant 2024.12+ (uses `entry.runtime_data`, `OptionsFlow` without
   passing the entry, modern typing).
-- `pymodbus` 3.9–3.11 — Home Assistant ships its own pinned version; the
+- `pymodbus` 3.9 or newer (3.x) — Home Assistant ships its own pinned version; the
   integration decodes FLOAT32 with `struct` so it does not depend on the
-  pymodbus payload/converter API that changed across 3.9 → 3.11.
+  pymodbus payload/converter API that changed across 3.x versions.
 
 ## Troubleshooting
 
