@@ -91,8 +91,8 @@ class Dtsu666Coordinator(DataUpdateCoordinator[dict[str, float]]):
                         "Block 0x%04X bad response: %s", block.address, rr
                     )
                     continue
-                # All-zero block = converter/comm glitch, not a real reading.
-                if not any(rr.registers):
+                 # Energy counters may legitimately be zero.
+                if not block.allow_zero and not any(rr.registers):
                     failures += 1
                     continue
                 raw_blocks[block.address] = rr.registers
