@@ -113,13 +113,10 @@ logger:
 
 ## Icon
 
-Home Assistant / HACS pull the integration icon from the central
-[`home-assistant/brands`](https://github.com/home-assistant/brands) repo, **not
-from this repository** — so a generic placeholder is shown until a brand is
-accepted there. See [`branding/README.md`](branding/README.md) for the exact
-image specs and the submission steps (and the note on using the CHINT
-trademark). The mark in this README is an original placeholder, not the CHINT
-logo.
+The integration ships its icon in `custom_components/dtsu666_meter/brand/`.
+Home Assistant 2026.3 and newer shows it; older versions show a generic
+placeholder. The mark is an original one, not the CHINT logo. See
+[`branding/README.md`](branding/README.md).
 
 ## License
 
