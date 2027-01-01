@@ -2,12 +2,12 @@
   <img src="branding/dtsu666_meter.svg" alt="DTSU666 Meter" width="120" height="120">
 </p>
 
-# DTSU666 Energy Meter — Home Assistant integration (Modbus TCP)
+# DTSU666 Energy Meter — Home Assistant integration (Modbus TCP and RTU over TCP)
 
 [![SolarML pilot](https://img.shields.io/badge/SolarML-join%20the%20pilot-F7B500.svg)](https://solarml.cz/en/pilot?utm_source=github&utm_medium=readme&utm_campaign=dtsu666)
 
 Home Assistant integration that reads a **CHINT DTSU666 / DTSU666-H** three-phase
-energy meter over **Modbus TCP** — directly or through an RS485-to-TCP gateway
+energy meter over **Modbus TCP** or **Modbus RTU over TCP**
 (default Modbus port `502`, slave/unit ID `4`).
 
 It exposes 28 sensors (voltages, currents, active/reactive/apparent power per
@@ -33,8 +33,15 @@ We're looking for pilot testers with a grid meter such as the DTSU666. **[Join t
    HACS custom repository URL: `https://github.com/Developer089/ha-dtsu666-meter`
 2. Restart Home Assistant.
 3. **Settings → Devices & Services → Add Integration → "DTSU666"**.
-4. Enter host / port / slave ID / polling interval. Connection is validated
-   before the entry is created.
+4. Enter the host, TCP port, slave ID and polling interval. Choose the protocol
+   according to the gateway mode. Setup reads the meter before creating the entry.
+
+- **Modbus TCP** (default for existing and new entries) for a native TCP
+  meter or a gateway that translates Modbus TCP to RTU.
+- **Modbus RTU over TCP** for a transparent serial server such as the
+  Waveshare RS485 TO ETH in TCP Server mode. Match the gateway's serial
+  settings to the meter. Use the gateway's listening port even if it is
+  502. The port number alone does not identify the protocol.
 
 Defaults: port `502`, slave ID `4`, scan interval `1 s`. The scan interval
 accepts decimals and can go as low as **0.2 s (200 ms)** (max `600 s`); it can
