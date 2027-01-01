@@ -2,9 +2,10 @@
   "config": {
     "step": {
       "user": {
-        "title": "DTSU666 Modbus TCP",
-        "description": "Připojení k elektroměru CHINT DTSU666 přes Modbus TCP (přímo nebo přes RS485-TCP bránu).",
+        "title": "DTSU666",
+        "description": "Pro průhledný převodník RS485 vyberte Modbus RTU over TCP. Pro bránu převádějící protokol vyberte Modbus TCP.",
         "data": {
+          "framing": "Protokol",
           "host": "Host / IP adresa",
           "port": "TCP port",
           "slave_id": "Modbus slave / unit ID",
@@ -13,7 +14,7 @@
       }
     },
     "error": {
-      "cannot_connect": "Nepodařilo se připojit k elektroměru. Zkontrolujte host, port a slave ID.",
+      "cannot_connect": "Nepodařilo se připojit k elektroměru. Zkontrolujte host, port, protokol a slave ID.",
       "unknown": "Neočekávaná chyba"
     },
     "abort": {
