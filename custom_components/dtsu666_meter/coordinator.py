@@ -1,4 +1,4 @@
-"""DataUpdateCoordinator: polls the DTSU666 over Modbus TCP."""
+"""DataUpdateCoordinator: polls the DTSU666 over Modbus TCP or RTU over TCP."""
 
 from __future__ import annotations
 
@@ -11,10 +11,12 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from pymodbus.client import AsyncModbusTcpClient
 from pymodbus.exceptions import ModbusException
 
+from .client import create_client
 from .const import (
+    CONF_FRAMING,
+    MODBUS_TCP,
     DOMAIN,
     ENERGY_MAP_MAX_MISSES,
     ENERGY_MAPS,
@@ -60,7 +62,9 @@ class Dtsu666Coordinator(DataUpdateCoordinator[dict[str, float]]):
         self._host = host
         self._port = port
         self._slave_id = slave_id
-        self._client = AsyncModbusTcpClient(host, port=port, timeout=5)
+        self._client = create_client(
+            host, port, config_entry.data.get(CONF_FRAMING, MODBUS_TCP)
+        )
         self._energy_map: EnergyMap | None = None  # set once a map has worked
         self._energy_misses = 0
         self._last_energy: dict[str, float] = {}
