@@ -2,9 +2,10 @@
   "config": {
     "step": {
       "user": {
-        "title": "DTSU666 Modbus TCP",
-        "description": "Connect to a CHINT DTSU666 energy meter exposed over Modbus TCP (directly or via an RS485-to-TCP gateway).",
+        "title": "DTSU666",
+        "description": "Choose Modbus RTU over TCP for a transparent RS485 bridge or Modbus TCP for a gateway that converts the protocol.",
         "data": {
+          "framing": "Protocol",
           "host": "Host / IP address",
           "port": "TCP port",
           "slave_id": "Modbus slave / unit ID",
@@ -13,7 +14,7 @@
       }
     },
     "error": {
-      "cannot_connect": "Could not connect to the meter. Check host, port and slave ID.",
+      "cannot_connect": "Could not connect to the meter. Check host, port, protocol and slave ID.",
       "unknown": "Unexpected error"
     },
     "abort": {

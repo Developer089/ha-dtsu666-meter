@@ -16,6 +16,9 @@ from dataclasses import dataclass
 
 DOMAIN = "dtsu666_meter"
 
+CONF_FRAMING = "framing"
+MODBUS_TCP = "Modbus TCP"
+RTU_OVER_TCP = "Modbus RTU over TCP"
 CONF_SLAVE_ID = "slave_id"
 
 DEFAULT_PORT = 502

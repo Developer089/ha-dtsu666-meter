@@ -1,4 +1,4 @@
-"""Config and options flow for the DTSU666 Modbus TCP integration."""
+"""Config and options flow for the DTSU666 integration."""
 
 from __future__ import annotations
 
@@ -16,9 +16,12 @@ from homeassistant.const import CONF_HOST, CONF_PORT, CONF_SCAN_INTERVAL
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 
-from pymodbus.client import AsyncModbusTcpClient
+from pymodbus.exceptions import ModbusException
 
+from .client import FRAMERS, create_client
 from .const import (
+    CONF_FRAMING,
+    MODBUS_TCP,
     CONF_SLAVE_ID,
     DEFAULT_PORT,
     DEFAULT_SCAN_INTERVAL,
@@ -33,9 +36,11 @@ class CannotConnect(HomeAssistantError):
     """Raised when the meter cannot be reached."""
 
 
-async def _validate(host: str, port: int, slave_id: int) -> None:
-    """Open a Modbus TCP session and read one register to prove it works."""
-    client = AsyncModbusTcpClient(host, port=port, timeout=5)
+async def _validate(
+    host: str, port: int, slave_id: int, framing: str = MODBUS_TCP
+) -> None:
+    """Open a connection and read one register to prove it works."""
+    client = create_client(host, port, framing)
     try:
         await client.connect()
         if not client.connected:
@@ -50,7 +55,7 @@ async def _validate(host: str, port: int, slave_id: int) -> None:
             )
         if rr.isError():
             raise CannotConnect
-    except (ConnectionError, OSError) as err:
+    except (ModbusException, ConnectionError, OSError) as err:
         raise CannotConnect from err
     finally:
         client.close()
@@ -60,6 +65,7 @@ def _user_schema() -> vol.Schema:
     return vol.Schema(
         {
             vol.Required(CONF_HOST): str,
+            vol.Required(CONF_FRAMING, default=MODBUS_TCP): vol.In(list(FRAMERS)),
             vol.Required(CONF_PORT, default=DEFAULT_PORT): int,
             vol.Required(CONF_SLAVE_ID, default=DEFAULT_SLAVE_ID): int,
             vol.Required(
@@ -92,6 +98,7 @@ class Dtsu666ConfigFlow(ConfigFlow, domain=DOMAIN):
                     user_input[CONF_HOST],
                     user_input[CONF_PORT],
                     user_input[CONF_SLAVE_ID],
+                    user_input.get(CONF_FRAMING, MODBUS_TCP),
                 )
             except CannotConnect:
                 errors["base"] = "cannot_connect"
